@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قراءة تعليمية متكاملة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff006e;
+            --secondary-color: #4CAF50;
+            --accent-color: #ff9800; 
+            --bright-red: #e63946; 
+            --laam-color: #00a859; /* تم تعديل اللون إلى الأخضر البارز */
+        }
+
+        /* منع السكرول تماماً */
+        html, body {
+            margin: 0; padding: 0; direction: rtl; text-align: center;
+            font-family: 'Noto Naskh Arabic', serif; 
+            font-weight: 700; 
+            background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
+            height: 100vh; width: 100vw;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+
+        .side-decorations {
+            position: fixed; top: 0; bottom: 0; width: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+
+        .decor-left, .decor-right {
+            position: absolute; font-size: 45px; display: flex;
+            flex-direction: column; gap: 60px; opacity: 0.15; top: 15vh;
+        }
+
+        .decor-left { left: 30px; }
+        .decor-right { right: 30px; }
+
+        @media (max-width: 768px) {
+            .decor-left, .decor-right { font-size: 25px; gap: 40px; opacity: 0.1; }
+            .decor-left { left: 10px; }
+            .decor-right { right: 10px; }
+        }
+
+        /* --- الوزنة الذهبية: رفع المربع للأعلى قليلاً لحماية اليد مع بقاء المعلمة ظاهرة --- */
+        .content-wrapper {
+            flex: 1; width: 95%; max-width: 1400px; margin: 0 auto;
+            /* مساحة سفلية لحماية المحتوى من شريط الأزرار */
+            padding: 55px 10px 160px 10px; 
+            display: flex; flex-direction: column; 
+            justify-content: center; 
+            z-index: 1;
+        }
+
+        .line-box {
+            display: flex; align-items: center; justify-content: center; gap: 40px;
+            background: rgba(255, 255, 255, 0.95); 
+            padding: 50px 40px; 
+            border-radius: 40px; box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 5px solid var(--accent-color); position: relative;
+            z-index: 2; min-height: 300px; 
+        }
+
+        .text-container {
+            font-size: clamp(55px, 8vw, 100px); 
+            line-height: 2.0; 
+            color: #2c3e50; flex: 1; text-align: center;
+            position: relative; padding-bottom: 10px;
+        }
+
+        .line-controls { 
+            display: flex; flex-direction: column; gap: 15px; 
+            flex-shrink: 0; z-index: 10; align-items: center;
+        }
+
+        .practice-box {
+            display: flex; flex-direction: column; align-items: center;
+            background: #e0f7fa; padding: 10px 8px; border-radius: 50px;
+            gap: 8px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.1); border: 2px solid #00bcd4;
+        }
+
+        .practice-box span { font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 900; color: #00796b; }
+        .mini-select {
+            font-family: 'Cairo', sans-serif; font-size: 16px; font-weight: bold;
+            border: 2px solid #00acc1; border-radius: 12px; color: #00838f;
+            background: white; text-align: center; outline: none; width: 50px; padding: 2px; cursor: pointer;
+        }
+
+        .btn-circle {
+            width: 70px; height: 70px; border-radius: 50%; border: none;
+            cursor: pointer; color: white; font-size: 32px; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+        .btn-circle:active { transform: scale(0.9); }
+
+        .line-play-btn { background: var(--primary-color); }
+        .practice-btn { background: #00bcd4; box-shadow: none; width: 60px; height: 60px;} 
+        .record-btn { background: #e74c3c; } 
+        .record-btn.recording { animation: pulseRecord 1s infinite alternate; background: #c0392b; }
+        .student-play-btn { background: #9b59b6; display: none; width: 60px; height: 60px; font-size: 25px; margin: 0 auto; }
+
+        @keyframes pulseRecord {
+            from { transform: scale(1); box-shadow: 0 0 10px rgba(231, 76, 60, 0.5); }
+            to { transform: scale(1.1); box-shadow: 0 0 25px rgba(231, 76, 60, 1); }
+        }
+
+        .word { 
+            display: inline-block; margin: 0 15px; padding: 10px 20px; border-radius: 20px; 
+            transition: background-color 0.5s ease, color 0.5s ease, transform 0.4s ease; 
+            position: relative; 
+        }
+        
+        .highlight-laam { color: var(--laam-color); font-weight: 900; }
+        .word.active { background-color: rgba(255, 152, 0, 0.1); color: var(--bright-red); transform: scale(1.1); z-index: 3; }
+        .word.practice-teacher { background-color: rgba(76, 175, 80, 0.1); transform: scale(1.1); color: #2c3e50; }
+        .word.practice-student { background-color: rgba(255, 152, 0, 0.1); transform: scale(1.1); color: var(--accent-color); }
+
+        .pointer-hand { 
+            position: fixed; font-size: 70px; line-height: 1; pointer-events: none; z-index: 1000; opacity: 0; 
+            transition: opacity 0.3s ease, left 0.3s ease-out, top 0.3s ease-out; 
+        }
+        
+        .repeat-badge {
+            position: fixed; transform: translateX(-50%); color: white; padding: 8px 30px 8px 15px; 
+            border-radius: 50px; font-size: 26px; font-family: 'Cairo', sans-serif; font-weight: 900;
+            opacity: 0; pointer-events: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            transition: opacity 0.3s, background-color 0.3s, left 0.3s ease-out, top 0.3s ease-out;
+            z-index: 1000; display: flex; align-items: center; justify-content: center; gap: 15px; white-space: nowrap;
+        }
+
+        .badge-avatar {
+            width: 100px; height: 100px; border-radius: 50%; border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); object-fit: cover; background-color: #fff;
+            margin-top: -15px; margin-bottom: -15px;
+        }
+
+        .repeat-badge.teacher-mode { background: var(--secondary-color); }
+        .repeat-badge.student-mode { background: var(--accent-color); }
+        .repeat-badge.record-mode { background: var(--primary-color); }
+        .repeat-badge.show { opacity: 1; }
+
+        .controls-wrapper {
+            position: fixed; bottom: 0; left: 0; right: 0; background: #f8f9fa; z-index: 100; box-shadow: 0 -5px 25px rgba(0,0,0,0.1);
+            display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 15px; padding: 15px 20px; border-top: 2px solid #eee;
+        }
+
+        button.main-btn {
+            font-family: 'Cairo', sans-serif; font-weight: bold; border: none; border-radius: 50px; color: white; cursor: pointer;
+            transition: transform 0.2s; display: flex; align-items: center; gap: 8px;
+        }
+        button.main-btn:active { transform: scale(0.95); }
+        
+        .playBtn, .pauseBtn { font-size: 20px; padding: 10px 25px; }
+        .playBtn { background-color: var(--secondary-color); }
+        .recordFullBtn {
+            position: fixed; top: 12px; left: 12px; z-index: 50;
+            width: 32px; height: 32px; border-radius: 50%;
+            background-color: var(--primary-color); color: white;
+            font-size: 14px; padding: 0; border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0.55; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .recordFullBtn:hover { opacity: 1; }
+
+        .top-title-bar {
+            position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 50;
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+            max-width: 80vw;
+        }
+
+        .app-title {
+            font-family: 'Cairo', sans-serif; font-weight: 900; font-size: 15px; color: #2c3e50;
+            background: white; padding: 7px 16px; border-radius: 30px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12); white-space: nowrap;
+        }
+
+        .instructionsBtn {
+            background-color: white; color: var(--primary-color);
+            border: 2px solid var(--primary-color); border-radius: 30px;
+            font-family: 'Cairo', sans-serif; font-weight: 900; font-size: 14px;
+            padding: 6px 18px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12); white-space: nowrap;
+        }
+        .instructionsBtn:hover { background-color: var(--primary-color); color: white; }
+
+        .instructions-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 3000;
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .instructions-overlay.show { display: flex; }
+        .instructions-modal {
+            background: white; border-radius: 30px; max-width: 520px; width: 100%;
+            max-height: 85vh; overflow-y: auto; padding: 30px 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3); position: relative;
+            font-family: 'Cairo', sans-serif;
+        }
+        .instructions-modal h2 {
+            font-family: 'Cairo', sans-serif; color: var(--primary-color); text-align: center;
+            margin: 0 0 20px 0; font-size: 22px;
+        }
+        .instructions-modal .instr-item {
+            display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px;
+            background: #f8f9fa; border-radius: 18px; padding: 12px 15px; text-align: right;
+        }
+        .instructions-modal .instr-icon {
+            width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 20px; color: white;
+        }
+        .instructions-modal .instr-text { font-family: 'Cairo', sans-serif; }
+        .instructions-modal .instr-text b { display: block; font-size: 15px; color: #2c3e50; margin-bottom: 3px; }
+        .instructions-modal .instr-text span { font-size: 13px; color: #566573; font-weight: normal; }
+        .instructions-modal .closeInstructionsBtn {
+            position: absolute; top: 15px; left: 15px; width: 34px; height: 34px; border-radius: 50%;
+            border: none; background: #eee; color: #555; font-size: 16px; cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .top-title-bar { top: 8px; gap: 6px; max-width: 92vw; }
+            .app-title { font-size: 12px; padding: 5px 10px; }
+            .instructionsBtn { font-size: 12px; padding: 5px 12px; }
+            .instructions-modal { padding: 22px 16px; border-radius: 22px; }
+            .instructions-modal h2 { font-size: 18px; }
+        }
+
+        .pauseBtn { background-color: var(--accent-color); }
+        .navBtn { background-color: #34495e; padding: 8px 18px; font-size: 16px; }
+        .navBtn:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+
+        .repeat-select-container {
+            display: flex; align-items: center; gap: 8px; font-family: 'Cairo', sans-serif;
+            font-size: 16px; font-weight: bold; color: #2c3e50; background: #eef2f5;
+            padding: 5px 15px; border-radius: 25px; border: 2px solid #ddd;
+        }
+        .repeat-select {
+            font-family: 'Cairo', sans-serif; font-weight: bold; font-size: 16px;
+            padding: 5px 10px; border-radius: 15px; border: 1px solid #ccc; outline: none; color: #ff006e; cursor: pointer;
+        }
+
+        .control-divider { width: 2px; height: 35px; background-color: #ccc; margin: 0 10px; }
+        #pageIndicator { font-family: Cairo; font-weight: bold; font-size: 18px; color: #2c3e50; }
+
+        #recording-result {
+            position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%);
+            background: white; padding: 15px 25px; border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.25); z-index: 2000;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            border: 3px solid var(--primary-color);
+        }
+        #recording-result span { font-family: 'Cairo', sans-serif; font-weight: 900; color: #2c3e50; }
+        #recording-result a { font-family: 'Cairo', sans-serif; font-weight: bold; color: #ff006e; text-decoration: none; }
+
+        .linePracticeRecordBtn {
+            position: absolute; top: 15px; right: 15px; z-index: 50;
+            width: 34px; height: 34px; border-radius: 50%;
+            background-color: var(--secondary-color); color: white;
+            font-size: 15px; padding: 0; border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0.6; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            transition: opacity 0.2s;
+        }
+        .linePracticeRecordBtn:hover { opacity: 1; }
+
+        @media (max-width: 768px) {
+            .control-divider { display: none; }
+            
+            /* رفع الأزرار السفلية عن حافة الشاشة */
+            .controls-wrapper { 
+                gap: 8px; 
+                padding: 10px 10px calc(20px + env(safe-area-inset-bottom)) 10px; 
+            }
+            .playBtn, .pauseBtn, .recordFullBtn { font-size: 14px; padding: 8px 14px; }
+            .repeat-select-container { padding: 4px 10px; font-size: 14px; }
+            .repeat-select { padding: 3px 6px; font-size: 14px; }
+            .repeat-badge { font-size: 16px; padding: 5px 16px 5px 8px; gap: 8px; max-width: 90vw; }
+            .badge-avatar { width: 55px; height: 55px; margin-top: -8px; margin-bottom: -8px; }
+            
+            /* زيادة المسافة السفلية حتى لا يختفي النص خلف الأزرار المرفوعة */
+            .content-wrapper { padding: 45px 8px 210px 8px; }
+
+            .line-box {
+                flex-direction: column;
+                gap: 12px;
+                padding: 40px 12px 25px 12px;
+                min-height: 0;
+                max-height: calc(100dvh - 240px);
+                overflow-y: auto;
+            }
+            .text-container { order: 1; padding-bottom: 0; font-size: clamp(28px, 9vw, 55px); line-height: 1.7; }
+            .line-controls { order: 2; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 15px; }
+            .btn-circle { width: 52px; height: 52px; font-size: 24px; }
+            .practice-btn, .student-play-btn, .record-btn { width: 46px; height: 46px; }
+            .practice-box { padding: 6px 12px; flex-direction: row; border-radius: 25px; }
+
+            .word { margin: 0 6px; padding: 3px 8px; }
+            .pointer-hand { font-size: 40px; }
+            .linePracticeRecordBtn { width: 26px; height: 26px; font-size: 11px; top: 6px; right: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="side-decorations">
+    <div class="decor-left"><span>📚</span><span>🎨</span><span>✏️</span><span>🌟</span></div>
+    <div class="decor-right"><span>🍎</span><span>🧸</span><span>🚀</span><span>🧩</span></div>
+</div>
+
+<div class="content-wrapper" id="main-content"></div>
+
+<div class="controls-wrapper">
+    <button class="main-btn playBtn" onclick="startFullReading()">▶ قراءة كاملة تلقائية</button>
+    
+    <div class="repeat-select-container">
+        <span>تكرار القراءة:</span>
+        <select id="fullReadCountSelect" class="repeat-select">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+        </select>
+    </div>
+
+    <button class="main-btn pauseBtn" onclick="pauseAll()">⏸ إيقاف</button>
+    
+    <div class="control-divider"></div>
+    
+    <button class="main-btn navBtn" id="nextBtn" onclick="changePage(1, true)">السطر التالي ⬇️</button>
+    <span id="pageIndicator">السطر 1 من 8</span>
+    <button class="main-btn navBtn" id="prevBtn" onclick="changePage(-1, true)">السطر السابق ⬆️</button>
+</div>
+
+<audio id="audio"><source src="audio.mp3" type="audio/mpeg"></audio>
+<audio id="practiceAudio"></audio>
+
+<button class="recordFullBtn" id="teacherRecordBtn" onclick="startFullReadingRecording()" title="تسجيل صوت المعلمة">🔒</button>
+
+<div class="top-title-bar">
+    <span class="app-title">📚 تطبيق تدريب القراءة</span>
+    <button class="instructionsBtn" onclick="showInstructions()">📖 تعليمات</button>
+</div>
+
+<div class="instructions-overlay" id="instructionsOverlay" onclick="if(event.target===this) hideInstructions()">
+    <div class="instructions-modal">
+        <button class="closeInstructionsBtn" onclick="hideInstructions()">✕</button>
+        <h2>📖 تعليمات تطبيق القراءة الذكي</h2>
+
+        <div class="instr-item">
+            <div class="instr-icon" style="background: var(--secondary-color);">▶</div>
+            <div class="instr-text"><b>قراءة كاملة تلقائية</b><span>تقرأ الفقرة كاملة، بعدد المرات التي تختارينها من "تكرار القراءة".</span></div>
+        </div>
+
+        <div class="instr-item">
+            <div class="instr-icon" style="background: #00bcd4;">🗣️</div>
+            <div class="instr-text"><b>تدريب الكلمات</b><span>يردد الطالب القراءة مع صوت المعلمة، كلمة بكلمة.</span></div>
+        </div>
+
+        <div class="instr-item">
+            <div class="instr-icon" style="background: var(--primary-color);">🔊</div>
+            <div class="instr-text"><b>قراءة سطر واحد</b><span>يقرأ السطر الظاهر حالياً فقط.</span></div>
+        </div>
+
+        <div class="instr-item">
+            <div class="instr-icon" style="background: #e74c3c;">🎤</div>
+            <div class="instr-text"><b>تسجيل صوت الطالب</b><span>يسجل الطالب قراءته للسطر ليتمكن من سماعها ومراجعتها.</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const linesData = [
+        { text: "عَائِلَةُ لَيْلَى", practiceFile: "line1.mp3" },
+        { text: "خَلِيلٌ عُمْرُهُ سِتُّ سَنَواتٍ.", practiceFile: "line2.mp3" },
+        { text: "أُخْتُهُ لَيْلَى، عُمْرُها ثَلاثُ سَنَواتٍ،", practiceFile: "line3.mp3" },
+        { text: "أَمَّا عَلِيٌّ فَمَازالَ في عامِهِ الْأَوَّلِ.", practiceFile: "line4.mp3" },
+        { text: "ذَاتَ لَيْلَةٍ قَالَ خَلِيلٌ: يَا لَيْلَى،", practiceFile: "line5.mp3" },
+        { text: "تَعَالَيْ نَلْعَبْ قَلِيلًا مَعَ عَلِيٍّ؛ لِيَتَوَقَّفَ عَنِ الْبُكَاءِ.", practiceFile: "line6.mp3" },
+        { text: "قَالَتْ لَيْلَى مُنْزَعِجَةً:", practiceFile: "line7.mp3" },
+        { text: "هُوَ لَا يَعْرِفُ شَيْئًا إِلَّا الْبُكَاءَ.", practiceFile: "line8.mp3" }
+    ];
+
+    const mainContent = document.getElementById("main-content");
+    const audio = document.getElementById("audio");
+    const practiceAudio = document.getElementById("practiceAudio");
+    
+    let pointerHand;
+    let interval;
+    let isSingleLineMode = false;
+    let isFullReadMode = false;
+    let stopTime = 999;
+    
+    let currentPage = 0;
+    const totalPages = linesData.length;
+
+    let currentPracticeSession = 0; 
+    let globalWordCounter = 0; 
+
+    let remainingRepeats = 0;
+
+    let fullReadSessionId = 0;
+    let isResumableFullReading = false;
+    let currentReadingPage = 0;
+    let currentReadingWordIndex = 0;
+    let currentReadingRepeatIndex = 0;
+    let pausedFullReadState = null; 
+
+    const WORD_DURATION = 1900; 
+
+    let studentMediaRecorder;
+    let studentAudioChunks = [];
+    let studentAudioUrl;
+
+    function getLineAudioTiming(pageIndex) {
+        let startWordCount = 0;
+        for (let i = 0; i < pageIndex; i++) {
+            startWordCount += linesData[i].text.split(/\s+/).filter(w => w.trim().length > 0).length;
+        }
+        const wordCount = linesData[pageIndex].text.split(/\s+/).filter(w => w.trim().length > 0).length;
+        const sec = WORD_DURATION / 1000;
+        return { start: startWordCount * sec, end: (startWordCount + wordCount) * sec };
+    }
+
+    const PRACTICE_RECORD_WORD_DURATION = 2000; 
+
+    let fullRecordMediaRecorder;
+    let fullRecordChunks = [];
+    let fullRecordStream;
+
+    function showInstructions() {
+        pauseAll();
+        document.getElementById("instructionsOverlay").classList.add("show");
+    }
+    function hideInstructions() {
+        document.getElementById("instructionsOverlay").classList.remove("show");
+    }
+
+    function highlightLetterLaam(text) {
+        // تلتقط اللام وحركاتها، وإذا جاء بعدها ألف (ا، أ، إ، آ) تلتقطها معاً لتمنع تكسر شكل "لا"
+        return text.replace(/(ل[\u064B-\u065F]*(?:[اأإآ][\u064B-\u065F]*)?)/g, '<span class="highlight-laam">$1</span>');
+    }
+
+    function buildUI() {
+        mainContent.innerHTML = "";
+        
+        if (!pointerHand) {
+            pointerHand = document.createElement("div");
+            pointerHand.className = "pointer-hand";
+            pointerHand.innerHTML = "👆"; 
+            document.body.appendChild(pointerHand);
+        }
+        pointerHand.style.opacity = "0";
+
+        const line = linesData[currentPage];
+
+        let startingWordIndex = 0;
+        for(let i=0; i < currentPage; i++) {
+            startingWordIndex += linesData[i].text.split(/\s+/).filter(w => w.trim().length > 0).length;
+        }
+        globalWordCounter = startingWordIndex;
+
+        const container = document.createElement("div");
+        container.className = "line-box";
+        
+        let repeatBadgeTop = document.getElementById("repeat-badge-top");
+        if (!repeatBadgeTop) {
+            repeatBadgeTop = document.createElement("div");
+            repeatBadgeTop.className = "repeat-badge";
+            repeatBadgeTop.id = "repeat-badge-top";
+            document.body.appendChild(repeatBadgeTop); 
+        }
+
+        const controlsDiv = document.createElement("div");
+        controlsDiv.className = "line-controls";
+        
+        const playBtn = document.createElement("button");
+        playBtn.className = "btn-circle line-play-btn";
+        playBtn.innerHTML = "🔊";
+        playBtn.title = "قراءة السطر الحالي";
+        playBtn.onclick = () => {
+            pauseAll();
+            const { start, end } = getLineAudioTiming(currentPage);
+            playSingleLine(start, end);
+        };
+
+        const practiceBox = document.createElement("div");
+        practiceBox.className = "practice-box";
+
+        const practiceLabel = document.createElement("span");
+        practiceLabel.innerText = "مرات الترديد";
+
+        const practiceSelect = document.createElement("select");
+        practiceSelect.className = "mini-select";
+        practiceSelect.innerHTML = '<option value="1">1</option><option value="2">2</option><option value="3">3</option>';
+
+        const practiceBtn = document.createElement("button");
+        practiceBtn.className = "btn-circle practice-btn";
+        practiceBtn.innerHTML = "🗣️";
+        practiceBtn.title = "تدريب الكلمات";
+        
+        practiceBox.appendChild(practiceLabel);
+        practiceBox.appendChild(practiceSelect);
+        practiceBox.appendChild(practiceBtn);
+
+        const lineWordStartIndex = globalWordCounter; 
+        practiceBtn.onclick = () => {
+            pauseAll();
+            const repeats = parseInt(practiceSelect.value) || 1;
+            startPracticeMode(container, lineWordStartIndex, repeats);
+        };
+
+        const recordBtn = document.createElement("button");
+        recordBtn.className = "btn-circle record-btn";
+        recordBtn.innerHTML = "🎤";
+        recordBtn.title = "تسجيل صوت الطالب";
+        
+        const studentPlayBtn = document.createElement("button");
+        studentPlayBtn.className = "btn-circle student-play-btn";
+        studentPlayBtn.innerHTML = "▶️";
+        studentPlayBtn.title = "تشغيل قراءتك";
+        studentPlayBtn.style.display = "none";
+
+        // === زر التسجيل ===
+        recordBtn.onclick = async () => {
+            if (studentMediaRecorder && studentMediaRecorder.state === "recording") {
+                studentMediaRecorder.stop();
+                recordBtn.classList.remove("recording");
+                recordBtn.innerHTML = "🎤";
+                return; 
+            }
+
+            pauseAll(); 
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                studentMediaRecorder = new MediaRecorder(stream);
+                studentAudioChunks = [];
+                
+                studentMediaRecorder.ondataavailable = e => studentAudioChunks.push(e.data);
+                studentMediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(studentAudioChunks, { type: 'audio/webm' });
+                    studentAudioUrl = URL.createObjectURL(audioBlob);
+                    studentPlayBtn.style.display = "flex"; 
+                    stream.getTracks().forEach(t => t.stop());
+                };
+                
+                studentMediaRecorder.start();
+                recordBtn.classList.add("recording");
+                recordBtn.innerHTML = "⏹"; 
+            } catch (err) {
+                alert("يرجى السماح للمتصفح باستخدام الميكروفون.");
+            }
+        };
+
+        studentPlayBtn.onclick = () => {
+            pauseAll();
+            if (studentAudioUrl) {
+                const playAudio = new Audio(studentAudioUrl);
+                playAudio.play();
+            }
+        };
+
+        const textDiv = document.createElement("div");
+        textDiv.className = "text-container";
+
+        const words = line.text.split(/\s+/).filter(w => w.trim().length > 0);
+        words.forEach(word => {
+            const wordSpan = document.createElement("span");
+            wordSpan.className = "word";
+            wordSpan.id = "w" + globalWordCounter++;
+            wordSpan.innerHTML = highlightLetterLaam(word); 
+            textDiv.appendChild(wordSpan);
+        });
+
+        controlsDiv.appendChild(playBtn);
+        controlsDiv.appendChild(practiceBox);
+        controlsDiv.appendChild(recordBtn);
+        controlsDiv.appendChild(studentPlayBtn);
+        
+        container.appendChild(controlsDiv);
+        container.appendChild(textDiv);
+
+        const linePracticeRecordBtn = document.createElement("button");
+        linePracticeRecordBtn.className = "linePracticeRecordBtn";
+        linePracticeRecordBtn.innerHTML = "🔒";
+        linePracticeRecordBtn.title = "تسجيل صوت المعلمة لتدريب هذا السطر (ملف خارجي)";
+        const pageForRecording = currentPage;
+        linePracticeRecordBtn.onclick = () => startLineTeacherRecording(pageForRecording, textDiv);
+        container.appendChild(linePracticeRecordBtn);
+
+        mainContent.appendChild(container);
+
+        fitTextToBox(textDiv, container);
+
+        updatePaginationButtons();
+    }
+
+    function fitTextToBox(textDiv, container) {
+        const minFontSize = 20;
+        let attempts = 0;
+        let fontSize = parseFloat(window.getComputedStyle(textDiv).fontSize);
+
+        while (container.scrollHeight > container.clientHeight + 2 && fontSize > minFontSize && attempts < 30) {
+            fontSize -= 2;
+            textDiv.style.fontSize = fontSize + "px";
+            attempts++;
+        }
+    }
+
+    function changePage(direction, pause = true) {
+        if(pause) pauseAll();
+        currentPage += direction;
+        if(currentPage < 0) currentPage = 0;
+        if(currentPage >= totalPages) currentPage = totalPages - 1;
+        buildUI();
+    }
+
+    function updatePaginationButtons() {
+        document.getElementById("prevBtn").disabled = currentPage === 0;
+        document.getElementById("nextBtn").disabled = currentPage === totalPages - 1;
+        document.getElementById("pageIndicator").innerText = `السطر ${currentPage + 1} من ${totalPages}`;
+    }
+
+    function pauseAll() { 
+        if (isResumableFullReading) {
+            pausedFullReadState = {
+                page: currentReadingPage,
+                wordIndex: currentReadingWordIndex,
+                repeatIndex: currentReadingRepeatIndex
+            };
+        }
+        isResumableFullReading = false;
+
+        audio.pause(); 
+        practiceAudio.pause();
+        currentPracticeSession++; 
+        fullReadSessionId++; 
+        isSingleLineMode = false;
+        isFullReadMode = false;
+
+        if (fullRecordMediaRecorder && fullRecordMediaRecorder.state !== "inactive") {
+            fullRecordMediaRecorder.stop();
+        }
+        if (fullRecordStream) {
+            fullRecordStream.getTracks().forEach(t => t.stop());
+            fullRecordStream = null;
+        }
+
+        if (studentMediaRecorder && studentMediaRecorder.state !== "inactive") {
+            studentMediaRecorder.stop();
+        }
+
+        const recBtn = document.querySelector(".record-btn");
+        if (recBtn) {
+            recBtn.classList.remove("recording");
+            recBtn.innerHTML = "🎤";
+        }
+
+        if (pointerHand) pointerHand.style.opacity = "0";
+        
+        const badgeTop = document.getElementById("repeat-badge-top");
+
+        if(badgeTop) {
+            badgeTop.classList.remove("teacher-mode", "student-mode", "record-mode", "show");
+            badgeTop.innerHTML = "";
+        }
+
+        clearInterval(interval); 
+        document.querySelectorAll(".word").forEach(w => {
+            w.classList.remove("active", "practice-teacher", "practice-student");
+        });
+    }
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    async function startPracticeMode(container, startWordIndex, repeats = 1) {
+        const sessionId = ++currentPracticeSession;
+        const words = container.querySelectorAll('.word');
+        const badgeTop = document.getElementById("repeat-badge-top");
+        
+        const currentLineData = linesData[currentPage];
+        const sec = PRACTICE_RECORD_WORD_DURATION / 1000;
+
+        practiceAudio.src = currentLineData.practiceFile;
+
+        for (let r = 0; r < repeats; r++) {
+            for (let i = 0; i < words.length; i++) {
+                if (sessionId !== currentPracticeSession) return; 
+                
+                let wElement = words[i];
+                let timing = { start: i * sec, end: (i + 1) * sec };
+                let duration = (timing.end - timing.start) * 1000;
+
+                wElement.classList.add("practice-teacher");
+                
+                movePointerToWord(wElement);
+                pointerHand.style.opacity = "1";
+
+                if(badgeTop) {
+                    badgeTop.innerHTML = '<img src="1.png" class="badge-avatar"> <span>⬇️ اِسْتَمِع ⬇️</span>';
+                    badgeTop.classList.remove("student-mode");
+                    badgeTop.classList.add("show", "teacher-mode");
+                }
+                
+                practiceAudio.currentTime = timing.start;
+                practiceAudio.play().catch(e => console.log("تأكد من وجود الملف الصوتي أو التسجيل الخاص بهذا السطر"));
+                
+                await sleep(duration + 300); 
+                if (sessionId !== currentPracticeSession) return;
+                
+                practiceAudio.pause();
+                wElement.classList.remove("practice-teacher");
+                if (badgeTop) badgeTop.classList.remove("show"); 
+
+                await sleep(80); 
+                if (sessionId !== currentPracticeSession) return;
+
+                wElement.classList.add("practice-student");
+                
+                if(badgeTop) {
+                    badgeTop.innerHTML = '<img src="2.png" class="badge-avatar"> <span>⬇️ رَدِّد مَعِي ⬇️</span>';
+                    badgeTop.classList.remove("teacher-mode");
+                    badgeTop.classList.add("show", "student-mode");
+                }
+                
+                await sleep(duration + 300); 
+                if (sessionId !== currentPracticeSession) return;
+                
+                wElement.classList.remove("practice-student");
+                if (badgeTop) badgeTop.classList.remove("show"); 
+
+                await sleep(150); 
+            }
+            
+            if (r < repeats - 1 && sessionId === currentPracticeSession) {
+                await sleep(1000);
+            }
+        }
+        
+        if (pointerHand) pointerHand.style.opacity = "0";
+        if(badgeTop) badgeTop.classList.remove("teacher-mode", "student-mode", "show");
+    }
+
+    function movePointerToWord(wordElement) {
+        if (!wordElement) return;
+        const rect = wordElement.getBoundingClientRect();
+        const centerX = rect.left + (rect.width / 2);
+        
+        if (pointerHand) {
+            pointerHand.style.left = `${centerX - 35}px`; 
+            pointerHand.style.top = `${rect.bottom + 15}px`; 
+        }
+
+        const badgeTop = document.getElementById("repeat-badge-top");
+        if (badgeTop) {
+            badgeTop.style.left = `${centerX}px`; 
+            badgeTop.style.top = `${rect.top - 90}px`; 
+        }
+    }
+
+    function updateUI() {
+        const currentTime = audio.currentTime;
+
+        if (isSingleLineMode && (currentTime >= stopTime || audio.ended)) {
+            pauseAll();
+            return;
+        }
+
+        const allWords = document.querySelectorAll(".word");
+        const sec = WORD_DURATION / 1000;
+        const { start: lineStart } = getLineAudioTiming(currentPage);
+
+        let activeIndex = Math.floor((currentTime - lineStart) / sec);
+        if (activeIndex < 0) activeIndex = -1;
+        if (activeIndex >= allWords.length) activeIndex = allWords.length - 1;
+
+        allWords.forEach((w, index) => {
+            if (index === activeIndex) {
+                w.classList.add("active");
+                if (pointerHand) {
+                    pointerHand.style.opacity = "1";
+                    movePointerToWord(w);
+                }
+            } else {
+                w.classList.remove("active");
+            }
+        });
+        
+        if (activeIndex === -1 && pointerHand) pointerHand.style.opacity = "0";
+    }
+
+    async function runFixedHighlightSequence(sessionId, startPage = 0, startWordIndex = 0) {
+        currentPage = startPage;
+        buildUI();
+
+        for (let p = startPage; p < totalPages; p++) {
+            if (sessionId !== fullReadSessionId) return false;
+
+            if (p !== currentPage) {
+                currentPage = p;
+                buildUI();
+            }
+
+            const words = document.querySelectorAll(".word");
+            const beginWordIndex = (p === startPage) ? startWordIndex : 0;
+
+            for (let i = beginWordIndex; i < words.length; i++) {
+                if (sessionId !== fullReadSessionId) return false;
+
+                words.forEach(w => w.classList.remove("active"));
+
+                const w = words[i];
+                w.classList.add("active");
+                if (pointerHand) {
+                    pointerHand.style.opacity = "1";
+                    movePointerToWord(w);
+                }
+
+                currentReadingPage = p;
+                currentReadingWordIndex = i;
+
+                await sleep(WORD_DURATION);
+            }
+
+            if (sessionId !== fullReadSessionId) return false;
+            words.forEach(w => w.classList.remove("active"));
+        }
+
+        return true;
+    }
+
+    async function startFullReading() {
+        const resumeState = pausedFullReadState;
+        pausedFullReadState = null;
+
+        pauseAll();
+        isFullReadMode = true;
+        isResumableFullReading = true;
+        const sessionId = ++fullReadSessionId;
+
+        const selectElement = document.getElementById("fullReadCountSelect");
+        remainingRepeats = parseInt(selectElement.value) || 1;
+
+        const startRepeat = resumeState ? resumeState.repeatIndex : 0;
+        const startPage = resumeState ? resumeState.page : 0;
+        const startWord = resumeState ? resumeState.wordIndex : 0;
+
+        for (let r = startRepeat; r < remainingRepeats; r++) {
+            if (sessionId !== fullReadSessionId) return;
+            currentReadingRepeatIndex = r;
+
+            const isResumingThisRepeat = resumeState && r === startRepeat;
+
+            if (!isResumingThisRepeat) {
+                audio.currentTime = 0;
+            }
+            audio.play().catch(e => console.log("الصوت غير موجود"));
+
+            const completed = await runFixedHighlightSequence(
+                sessionId,
+                isResumingThisRepeat ? startPage : 0,
+                isResumingThisRepeat ? startWord : 0
+            );
+            if (!completed) return;
+
+            if (r < remainingRepeats - 1 && sessionId === fullReadSessionId) {
+                await sleep(500);
+            }
+        }
+
+        isResumableFullReading = false;
+        if (sessionId === fullReadSessionId) {
+            pauseAll();
+        }
+    }
+
+    const TEACHER_SECRET_CODE = "5137";
+
+    async function startFullReadingRecording() {
+        const entered = prompt("أدخل الرمز السري لبدء التسجيل:");
+        if (entered === null) return;
+        if (entered.trim() !== TEACHER_SECRET_CODE) {
+            alert("رمز غير صحيح.");
+            return;
+        }
+
+        pauseAll();
+        const sessionId = ++fullReadSessionId;
+        isFullReadMode = true;
+
+        const oldResult = document.getElementById("recording-result");
+        if (oldResult) oldResult.remove();
+
+        try {
+            fullRecordStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err) {
+            alert("يرجى السماح للمتصفح باستخدام الميكروفون.");
+            return;
+        }
+
+        if (sessionId !== fullReadSessionId) {
+            fullRecordStream.getTracks().forEach(t => t.stop());
+            return;
+        }
+
+        currentPage = 0;
+        buildUI();
+
+        const badgeTop = document.getElementById("repeat-badge-top");
+        if (badgeTop) {
+            badgeTop.innerHTML = '<span>🎙️ استعد... سيبدأ التسجيل خلال ثانيتين</span>';
+            badgeTop.style.left = "50%";
+            badgeTop.style.top = "20%";
+            badgeTop.classList.add("record-mode", "show");
+        }
+
+        await sleep(2000);
+        if (sessionId !== fullReadSessionId) return;
+
+        if (badgeTop) badgeTop.classList.remove("show");
+
+        fullRecordChunks = [];
+        fullRecordMediaRecorder = new MediaRecorder(fullRecordStream);
+        fullRecordMediaRecorder.ondataavailable = e => fullRecordChunks.push(e.data);
+        fullRecordMediaRecorder.onstop = () => {
+            const blob = new Blob(fullRecordChunks, { type: 'audio/webm' });
+            const url = URL.createObjectURL(blob);
+            showRecordingResult(url);
+            if (fullRecordStream) {
+                fullRecordStream.getTracks().forEach(t => t.stop());
+                fullRecordStream = null;
+            }
+            localStorage.setItem('teacherAudioRecorded_v1', 'true');
+            hideRecordButtonIfNeeded();
+        };
+        fullRecordMediaRecorder.start();
+
+        await runFixedHighlightSequence(sessionId);
+
+        if (fullRecordMediaRecorder && fullRecordMediaRecorder.state !== "inactive") {
+            fullRecordMediaRecorder.stop();
+        }
+
+        if (sessionId === fullReadSessionId) {
+            isFullReadMode = false;
+        }
+    }
+
+    function showRecordingResult(url, filename = "my_recording.webm", note = "🎙️ تسجيلك جاهز") {
+        const oldBox = document.getElementById("recording-result");
+        if (oldBox) oldBox.remove();
+
+        const box = document.createElement("div");
+        box.id = "recording-result";
+        box.innerHTML = `
+            <span>${note}</span>
+            <audio controls src="${url}"></audio>
+            <a href="${url}" download="${filename}">⬇️ تحميل الصوت (${filename})</a>
+        `;
+        document.body.appendChild(box);
+
+        const downloadLink = box.querySelector("a");
+        if (downloadLink) {
+            downloadLink.addEventListener("click", () => {
+                setTimeout(() => {
+                    if (document.body.contains(box)) box.remove();
+                }, 400);
+            });
+        }
+    }
+
+    async function startLineTeacherRecording(pageIndex, textDiv) {
+        const entered = prompt("أدخل الرمز السري لبدء تسجيل صوت المعلمة لهذا السطر:");
+        if (entered === null) return;
+        if (entered.trim() !== TEACHER_SECRET_CODE) {
+            alert("رمز غير صحيح.");
+            return;
+        }
+
+        pauseAll();
+        const sessionId = ++fullReadSessionId;
+        isFullReadMode = true;
+
+        let stream;
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err) {
+            alert("يرجى السماح للمتصفح باستخدام الميكروفون.");
+            return;
+        }
+
+        if (sessionId !== fullReadSessionId) {
+            stream.getTracks().forEach(t => t.stop());
+            return;
+        }
+
+        const badgeTop = document.getElementById("repeat-badge-top");
+        if (badgeTop) {
+            badgeTop.innerHTML = '<span>🎙️ استعد... سيبدأ التسجيل خلال ثانيتين</span>';
+            badgeTop.style.left = "50%";
+            badgeTop.style.top = "20%";
+            badgeTop.classList.add("record-mode", "show");
+        }
+
+        await sleep(2000);
+        if (sessionId !== fullReadSessionId) {
+            stream.getTracks().forEach(t => t.stop());
+            return;
+        }
+        if (badgeTop) badgeTop.classList.remove("show");
+
+        let chunks = [];
+        const recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = e => chunks.push(e.data);
+
+        const recordingStoppedPromise = new Promise(resolve => {
+            recorder.onstop = () => resolve();
+        });
+
+        recorder.start();
+
+        const words = textDiv.querySelectorAll(".word");
+        const wordDurations = [];
+
+        for (let i = 0; i < words.length; i++) {
+            if (sessionId !== fullReadSessionId) break;
+
+            words.forEach(w => w.classList.remove("active"));
+            words[i].classList.add("active");
+            if (pointerHand) {
+                pointerHand.style.opacity = "1";
+                movePointerToWord(words[i]);
+            }
+
+            wordDurations.push(PRACTICE_RECORD_WORD_DURATION / 1000);
+            await sleep(PRACTICE_RECORD_WORD_DURATION);
+        }
+
+        words.forEach(w => w.classList.remove("active"));
+        if (pointerHand) pointerHand.style.opacity = "0";
+
+        if (recorder.state !== "inactive") recorder.stop();
+        stream.getTracks().forEach(t => t.stop());
+        await recordingStoppedPromise;
+
+        const blob = new Blob(chunks, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        const suggestedName = `line${pageIndex + 1}.webm`;
+
+        showRecordingResult(
+            url,
+            suggestedName,
+            `🎙️ تسجيل السطر ${pageIndex + 1} جاهز — نزّليه واحفظيه بجانب ملف الـ HTML باسم "${suggestedName}"، ثم غيّري practiceFile لهذا السطر في linesData إلى "${suggestedName}"`
+        );
+
+        if (sessionId === fullReadSessionId) {
+            isFullReadMode = false;
+        }
+    }
+
+    function hideRecordButtonIfNeeded() {
+        const btn = document.querySelector('.recordFullBtn');
+        if (!btn) return;
+        if (localStorage.getItem('teacherAudioRecorded_v1') === 'true') {
+            btn.style.display = 'none';
+        }
+    }
+
+    if (new URLSearchParams(window.location.search).get('reset') === '1') {
+        localStorage.removeItem('teacherAudioRecorded_v1');
+    }
+
+    function playSingleLine(start, end) {
+        isSingleLineMode = true;
+        stopTime = end;
+        
+        audio.playbackRate = 1.0; 
+        
+        audio.currentTime = start;
+        audio.play();
+        interval = setInterval(updateUI, 50);
+    }
+
+    window.onload = () => {
+        buildUI();
+        hideRecordButtonIfNeeded();
+    };
+
+    function refitCurrentLine() {
+        const activeWord = document.querySelector(".word.active") || document.querySelector(".word.practice-teacher") || document.querySelector(".word.practice-student");
+        if (activeWord) movePointerToWord(activeWord);
+
+        const currentContainer = document.querySelector(".line-box");
+        const currentTextDiv = document.querySelector(".text-container");
+        if (currentContainer && currentTextDiv) {
+            currentTextDiv.style.fontSize = "";
+            fitTextToBox(currentTextDiv, currentContainer);
+        }
+    }
+
+    window.onresize = refitCurrentLine;
+
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', refitCurrentLine);
+    }
+</script>
+</body>
+</html>
